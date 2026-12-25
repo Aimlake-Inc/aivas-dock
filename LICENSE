@@ -1,14 +1,21 @@
-AIVAS Dock — Private Client License
+AIVAS Dock — Public Use License
 Copyright (c) 2026 Aimlake Inc. All rights reserved in Aimlake's original contributions.
 
-Aimlake authorizes its clients and their authorized users to install and use
-the Aimlake-specific portions of AIVAS Dock internally under their applicable
-client agreement. This permission applies while Aimlake authorizes access.
-No public license is granted for Aimlake's original code, artwork or branding.
-Public distribution, sublicensing or resale of those portions requires
-Aimlake's written permission, except as permitted by applicable law.
+Anyone may download, install and run the official unmodified AIVAS Dock
+application free of charge, including at work. Share the official download
+link to help others get the current version.
 
-Third-party software remains subject to its own licenses. These terms do
-not limit any rights granted under those licenses, including the MIT license
-for Muelle in third-party/Muelle-MIT.txt. The Windows package also includes
-THIRD-PARTY.txt for dependency notices.
+Aimlake grants no permission to modify, redistribute, sublicense, sell or
+publish derivative versions of its original contributions, or to use its
+name, logo or branding to imply endorsement. Those uses require prior
+written authorization from Aimlake Inc.
+
+These restrictions apply only to Aimlake's own contributions. They do not
+limit rights under applicable law, GitHub's terms for viewing and forking
+public repositories, or any third-party license. In particular, the original
+Muelle code remains available under the MIT license, including its right
+to modify. See third-party/Muelle-MIT.txt and the dependency notices in the
+Windows package.
+
+The application is provided as is, without warranties to the extent
+permitted by law. This license does not limit mandatory consumer rights.

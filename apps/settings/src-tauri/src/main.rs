@@ -240,7 +240,7 @@ struct Progress {
 }
 
 const SIGNED_UPDATES: bool = false;
-const RELEASES: &str = "https://app.aimlake.com/dashboard/";
+const RELEASES: &str = "https://app.aimlake.com/free-tools/aivas-dock/";
 
 /// The update manifest is not signed (only the installer is), so the only
 /// link it may open is a release page of this repository.
@@ -260,7 +260,7 @@ fn open_release_notes(url: String) -> Result<(), String> {
 #[tauri::command]
 async fn open_repository() -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(|| {
-        launcher::open("https://app.aimlake.com/dashboard")
+        launcher::open("https://app.aimlake.com/free-tools/aivas-dock")
             .map_err(|error| error.to_string())
     })
     .await

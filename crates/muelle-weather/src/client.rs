@@ -73,7 +73,7 @@ impl Client {
             .user_agent(concat!(
                 "AIVAS Dock/",
                 env!("CARGO_PKG_VERSION"),
-                " (+https://app.aimlake.com/dashboard)"
+                " (+https://app.aimlake.com/free-tools/aivas-dock)"
             ))
             .build()
             .map_err(|error| Error::Network(error.without_url()))?;

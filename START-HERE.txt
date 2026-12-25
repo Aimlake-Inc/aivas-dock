@@ -1,7 +1,7 @@
-Private client software. For authorized Aimlake clients only.
+Free to download and use. Share the official link at https://app.aimlake.com/free-tools/aivas-dock
 See LICENSE for use and distribution terms.
 
-AIVAS Dock by Aimlake Inc.   |   Windows x64 preview 0.1.51
+AIVAS Dock by Aimlake Inc.   |   Windows x64 preview 0.1.52
 
 Requires Windows 10 version 1903 or later, or Windows 11, and Microsoft
 Edge WebView2 Runtime for Settings. This preview is unsigned and pending
