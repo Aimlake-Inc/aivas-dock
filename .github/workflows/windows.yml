@@ -1,0 +1,61 @@
+name: Windows validation
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-2025
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exercise packaged Windows application
+        shell: pwsh
+        run: |
+          $zip = 'AIVAS-Dock-0.1.51-win64.zip'
+          if ((Get-FileHash $zip).Hash -ne '70bbdcde354d4c83816be05bacd9f71916e208ba828809f58ed4074bf8a63901') { throw 'ZIP mismatch' }
+          Expand-Archive $zip -DestinationPath testapp
+          Get-ChildItem testapp
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version | Format-List
+          ./windows-qa/Compare-Docks.ps1 -Product AIVAS -Folder testapp
+  tests:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        product: [AIVAS, Muelle]
+    env:
+      CARGO_PROFILE_TEST_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v4
+        if: matrix.product == 'AIVAS'
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.product == 'Muelle'
+        with:
+          repository: crafter-station/Muelle
+          ref: f058a624f616638bbe1261de9f551bf812d78fe8
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - name: Settings tests and UI build
+        working-directory: apps/settings
+        run: |
+          pnpm install --frozen-lockfile
+          if ($LASTEXITCODE) {exit 1}
+          pnpm test
+          if ($LASTEXITCODE) {exit 1}
+          pnpm run build
+      - name: Native Windows tests
+        run: cargo test --workspace --locked --no-fail-fast

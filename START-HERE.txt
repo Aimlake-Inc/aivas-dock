@@ -1,0 +1,27 @@
+AIVAS Dock by Aimlake Inc.   |   Windows x64 preview 0.1.51
+
+Requires Windows 10 version 1903 or later, or Windows 11, and Microsoft
+Edge WebView2 Runtime for Settings. This preview is unsigned and pending
+Windows validation. Respect Windows and IT security warnings.
+
+1. Quit Muelle, any previous AIVAS Dock and other taskbar replacements.
+2. Extract ALL files into the same new folder. Keep them together.
+3. Run AIVAS-Dock.exe as your normal user. It hides the Windows taskbar
+   while running. The Genie effect changes tracked window transitions.
+4. Open AIVAS-Dock-Settings.exe to customize the dock, menu bar, search,
+   effects and language. Win+S may open dock search instead of Windows Search.
+
+Weather uses a chosen city or Windows location permission. Approximate
+coordinates may go to Open-Meteo, MET Norway or BigDataCloud. Wallpaper
+originals download from GitHub. AI usage is optional and authenticates
+directly with the providers using local client credentials if enabled.
+Updates are manual. Quit before replacing files. The file shelf is temporary.
+
+Exit via the dock menu. If necessary, open PowerShell in this folder and run:
+.\AIVAS-Dock.exe --restore
+
+Before removing, disable launch at login and any Claude Code notices you
+enabled. Quit, check the Windows taskbar is back, then delete the folder.
+Settings remain in %APPDATA%\AIVAS Dock and caches in %LOCALAPPDATA%\AIVAS Dock.
+
+Based on Muelle by Muelle contributors. See LICENSE and THIRD-PARTY.txt.

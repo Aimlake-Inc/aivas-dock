@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "publisher": "Aimlake Inc.",
+    "copyright": "Copyright (c) 2026 Muelle contributors",
+    "homepage": "https://app.aimlake.com/free-tools/aivas-dock",
+    "shortDescription": "Dock estilo macOS para Windows",
+    "category": "Utility",
+    "externalBin": [
+      "binaries/AIVAS-Dock"
+    ],
+    "resources": {
+      "binaries/aivas_dock_hook.dll": "aivas_dock_hook.dll"
+    },
+    "windows": {
+      "nsis": {
+        "template": "installer/installer.nsi",
+        "installerHooks": "installer/hooks.nsh",
+        "installMode": "currentUser",
+        "languages": [
+          "English",
+          "Spanish",
+          "French"
+        ],
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico"
+      }
+    },
+    "createUpdaterArtifacts": false
+  }
+}
