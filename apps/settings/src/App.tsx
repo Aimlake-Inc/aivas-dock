@@ -98,6 +98,7 @@ const RESET_CONFIRM_MS = 4000;
 
 export function App() {
   const [config, setConfig] = useState<Config | null>(null);
+  const [unconfirmed, setUnconfirmed] = useState(false);
   const [autostart, setAutostartState] = useState(false);
   const [windowsPreferences, setWindowsPreferences] = useState<WindowsPreferences | null>(null);
   // Keep the animation notice from flashing while the initial system read is pending.
@@ -137,7 +138,8 @@ export function App() {
         const previewMascot = pendingMascotPreview.current;
         pendingMascotPreview.current = false;
         try {
-          await saveConfig(latest, previewMascot);
+          const applied = await saveConfig(latest, previewMascot);
+          setUnconfirmed(applied === false);
           setFailed(null);
           return true;
         } catch (error) {
@@ -182,11 +184,14 @@ export function App() {
     readWindowsPreferences();
     refreshWallpaper();
     window.addEventListener("focus", onFocus);
-    Promise.all([loadConfig(), getAutostart()])
-      .then(([loaded, starts]) => {
+    // Task Scheduler can be slow or unavailable. It must not block the preferences UI.
+    getAutostart().then(starts => { if (alive) setAutostartState(starts); })
+      .catch(logError("startup preference"));
+    loadConfig()
+      .then((loaded) => {
         if (!alive) return;
         setConfig(loaded);
-        setAutostartState(starts);
+
         // The only network access in AIVAS Dock, and the user can turn it off.
         if (!signedUpdates || !loaded.checkUpdates) {
           setUpdateState({ kind: "off" });
@@ -400,7 +405,16 @@ export function App() {
     getCurrentWindow().setTheme(windowTheme(appearance)).catch(logError("window theme"));
   }, [appearance]);
 
-  if (!config) return <div className="window" />;
+  if (!config) return (
+    <main className="window" style={{ padding: 32, flexDirection: "column", gap: 12 }} data-tauri-drag-region="">
+      <strong>AIVAS Dock</strong>
+      {failed ? <div role="alert">
+        <p>Settings could not load. {failed}</p>
+        <button className="push" onClick={() => window.location.reload()}>Retry</button>
+      </div> : <p>Loading settings…</p>}
+      <button className="push" onClick={() => void getCurrentWindow().close()}>Close</button>
+    </main>
+  );
   const language = resolveLanguage(config.language, config.language === "auto" ? navigator.language : "");
   const t = textsFor(language);
   const durationFormat = new Intl.NumberFormat(config.language === "auto" ? navigator.language : config.language);
@@ -556,6 +570,10 @@ export function App() {
         <header className="content-title" data-tauri-drag-region>
           {sectionTitle(t, section)}
         </header>
+        {unconfirmed && <div role="status" className="error">
+          <p>Saved to this PC. The dock hasn’t confirmed the change.</p>
+          <button className="push" onClick={() => update({})}>{t.saveRetry}</button>
+        </div>}
         {showBanner && waiting ? (
           <UpdateBanner
             t={t}
@@ -617,6 +635,10 @@ export function App() {
           ) : section === "dock" ? (
             <>
               <Card title={t.groupAppearance}>
+                <Row label={t.interfaceZoom}>
+                  <Slider label={t.interfaceZoom} min={75} max={150} unit="%"
+                    value={config.interfaceZoom ?? 100} onChange={(interfaceZoom) => update({ interfaceZoom })} />
+                </Row>
                 <VisualChoices<DockPosition>
                   label={t.dockPosition}
                   value={config.dockPosition}
@@ -706,8 +728,13 @@ export function App() {
                     { value: "normal", label: t.dockDensityNormal, preview: <DockDensityPreview density="normal" /> },
                     { value: "spacious", label: t.dockDensitySpacious, preview: <DockDensityPreview density="spacious" /> },
                   ]}
-                  onChange={(dockDensity) => update({ dockDensity })}
+                  onChange={(dockDensity) => update(config.dockIconGap == null ? { dockDensity } : { dockDensity, dockIconGap: null })}
                 />
+                <Row label={t.dockGap}>
+                  <Slider label={t.dockGap} min={0} max={36}
+                    value={config.dockIconGap ?? ({ compact: 8, normal: 12, spacious: 16 }[config.dockDensity ?? "normal"])}
+                    onChange={(dockIconGap) => update({ dockIconGap })} />
+                </Row>
                 <VisualChoices<IconStyle>
                   label={t.iconStyle}
                   columns={2}
@@ -1074,6 +1101,10 @@ export function App() {
                     onChange={(genie) => update({ genie })}
                   />
                 </Row>
+                <SubRow label={t.genieSize} open={config.genie}>
+                  <Slider label={t.genieSize} min={50} max={200} unit="%"
+                    value={config.genieSize ?? 100} onChange={(genieSize) => update({ genieSize })} />
+                </SubRow>
                 <SubRow label={t.genieSpeed} open={config.genie} stacked>
                   <VisualChoices<GenieSpeed>
                     label={t.genieSpeed}

@@ -63,6 +63,7 @@ impl Fixture {
         };
         let config = Config::default();
         let app = App {
+            preference_stamp: None,
             visual,
             owns_visual: false,
             input,

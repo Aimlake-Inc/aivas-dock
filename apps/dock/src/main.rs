@@ -97,6 +97,10 @@ fn main() -> Result<()> {
         .as_slice()
     {
         [] => run_dock(false),
+        ["--settings", ..] => {
+            muelle_settings::run();
+            Ok(())
+        }
         [claude::REMOVE_FLAG] => {
             claude::remove_settings();
             Ok(())

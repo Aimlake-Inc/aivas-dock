@@ -409,6 +409,7 @@ pub fn run() -> Result<()> {
             welcome_tries: 0,
             cursor: 0.0,
             amount: Spring::at(0.0, HOVER_OMEGA),
+            preference_stamp: None,
             last_frame: Instant::now(),
         };
         let _ = TASKBAR_CREATED.set(RegisterWindowMessageW(w!("TaskbarCreated")));
@@ -416,6 +417,8 @@ pub fn run() -> Result<()> {
             muelle_shell::dock_link::CONFIG_CHANGED,
         ));
         MAIN_WINDOW.store(input.0 as isize, Ordering::Relaxed);
+        // Pick up missed messages (including between different integrity levels).
+        SetTimer(Some(input), super::PREFERENCE_TIMER, 1250, None);
         // The dock inherits the "ignore Ctrl+C" attribute from its parent
         // (some tools enable it), so clear it to ensure Ctrl+C is handled.
         let _ = SetConsoleCtrlHandler(None, false);
@@ -651,10 +654,9 @@ impl App {
         self.schedule_update();
         let settings = env::current_exe()
             .ok()
-            .map(|exe| exe.with_file_name("AIVAS-Dock-Settings.exe"))
             .filter(|path| path.exists());
         if let Some(settings) = settings
-            && let Err(error) = std::process::Command::new(settings).arg("--update").spawn()
+            && let Err(error) = std::process::Command::new(settings).args(["--settings", "--update"]).spawn()
         {
             eprintln!("muelle: actualización: {error}");
         }

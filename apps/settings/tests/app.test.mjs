@@ -2103,3 +2103,22 @@ test("every Dock card is drawn beside its switch, even while all are off", () =>
     ["clock", "weather", "media", "usage", "monitor", "shelf", "quote", "accessories", "status"]);
   assert.ok(html.includes(texts.en.quotesSample.split("\n")[0]), "a sample phrase stands in until there is one");
 });
+
+test("size controls send independent dock, Genie and menu bar settings", async () => {
+  for (const [section, patch] of [
+    ["dock", {interfaceZoom: 125, dockIconGap: 21, magnifiedSize: 120}],
+    ["windows", {genieSize: 165, genieSpeed: "normal"}],
+    ["menubar", {menuBarIconSize: 18, menuBarIconSpacing: 26, menuBarClockSize: 16}],
+  ]) {
+    const view = fixture(section, {genie:true, menuBar:true, magnification:true});
+    const cleanup = await view.mount();
+    try {
+      for (const [key, value] of Object.entries(patch)) {
+        view.change(texts.en[key === "dockIconGap" ? "dockGap" : key], value);
+      }
+      view.fire(32);
+      await settle();
+      assert.deepEqual(view.calls, [patch]);
+    } finally {cleanup();}
+  }
+});

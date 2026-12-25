@@ -117,8 +117,8 @@ impl Action {
         let owner = HWND::default();
         match self {
             Self::Settings { page, point } => {
-                let settings = env::current_exe()?.with_file_name("AIVAS-Dock-Settings.exe");
-                let mut command = Command::new(settings);
+                let mut command = Command::new(env::current_exe()?);
+                command.arg("--settings");
                 command.arg(format!("--display-point={},{}", point.0, point.1));
                 match page {
                     SettingsPage::Any => {}

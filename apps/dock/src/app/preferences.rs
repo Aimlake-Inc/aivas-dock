@@ -204,14 +204,27 @@ pub(super) fn hide_fixed_item(path: &std::path::Path, role: Role) -> Result<Conf
 
 impl App {
     /// The settings app saved a change: read it and apply what differs.
+    pub(super) fn check_preferences(&mut self) -> Result<()> {
+        let stamp = std::fs::metadata(muelle_config::default_path()).and_then(|m| m.modified()).ok();
+        if stamp.is_some() && stamp != self.preference_stamp {
+            self.reload_config()?;
+        }
+        Ok(())
+    }
+
     pub(super) fn reload_config(&mut self) -> Result<()> {
-        self.close_preview();
-        self.close_group_view();
-        self.close_folder_stack();
-        let Ok(Some(saved)) = muelle_config::load(&muelle_config::default_path()) else {
-            return Ok(());
-        };
-        self.apply_saved_config(saved)
+        let path = muelle_config::default_path();
+        // Sample before reading so a concurrent atomic replacement gets another pass.
+        let stamp = std::fs::metadata(&path).and_then(|m| m.modified()).ok();
+        let saved = muelle_config::load(&path)?.context("Missing dock preferences")?;
+        if saved != self.config {
+            self.close_preview();
+            self.close_group_view();
+            self.close_folder_stack();
+            self.apply_saved_config(saved)?;
+        }
+        self.preference_stamp = stamp;
+        Ok(())
     }
 
     pub(super) fn apply_saved_config(&mut self, saved: Config) -> Result<()> {
@@ -390,10 +403,10 @@ impl App {
             usage_grouping: self.config.menu_bar_usage_grouping,
             usage_gauge: self.config.menu_bar_usage_gauge,
             player_style: self.config.menu_bar_player_style,
-            icon_size: self.config.menu_bar_icon_size.clamp(12, 18),
-            icon_spacing: self.config.menu_bar_icon_spacing.clamp(4, 32),
+            icon_size: self.config.zoomed(self.config.menu_bar_icon_size as u32).clamp(12, 18) as u8,
+            icon_spacing: self.config.zoomed(self.config.menu_bar_icon_spacing as u32).clamp(4, 32) as u8,
             clock_format: self.config.menu_bar_clock_format,
-            clock_size: self.config.menu_bar_clock_size.clamp(11, 16),
+            clock_size: self.config.zoomed(self.config.menu_bar_clock_size as u32).clamp(11, 16) as u8,
             claude_notices: self.config.menu_bar_island_ai_notices,
             island_merged: self.config.menu_bar_island_merged,
             island_cover_tint: self.config.menu_bar_island_cover_tint,
@@ -583,6 +596,7 @@ fn dock_geometry_only(previous: &Config, next: &Config) -> bool {
             magnified_size: next.magnified_size,
             magnification: next.magnification,
             dock_density: next.dock_density,
+            dock_icon_gap: next.dock_icon_gap,
             dock_edge_gap: next.dock_edge_gap,
             dock_window_gap: next.dock_window_gap,
             // The icons' tiles change the Dock's pictures alone (#195, #236).

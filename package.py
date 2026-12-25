@@ -3,8 +3,8 @@ import hashlib,json,subprocess,zipfile
 from pathlib import Path
 
 target = Path('target/x86_64-pc-windows-gnu/release')
-out = Path('target/AIVAS-Dock-0.1.52-win64.zip')
-files = {'muelle.exe':'AIVAS-Dock.exe','muelle-settings.exe':'AIVAS-Dock-Settings.exe',
+out = Path('target/AIVAS-Dock-0.1.53-win64.zip')
+files = {'muelle.exe':'AIVAS-Dock.exe',
          'muelle_hook.dll':'aivas_dock_hook.dll','WebView2Loader.dll':'WebView2Loader.dll'}
 meta = json.loads(subprocess.check_output(['cargo','metadata','--locked','--offline','--format-version','1','--filter-platform','x86_64-pc-windows-gnu']))
 notices = ['AIVAS Dock: see LICENSE for Aimlake public use terms. Muelle contributors: see third-party/Muelle-MIT.txt (MIT).','Microsoft Edge WebView2 Runtime: https://developer.microsoft.com/microsoft-edge/webview2/']
@@ -32,4 +32,9 @@ with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
         z.write(p,Path(p).name)
     z.write('third-party/Muelle-MIT.txt')
     z.writestr('THIRD-PARTY.txt','\n\n'.join(notices))
+with zipfile.ZipFile(out) as z:
+    assert [p for p in z.namelist() if p.lower().endswith('.exe')] == ['AIVAS-Dock.exe']
+    app=z.read('AIVAS-Dock.exe')
+    assert b'--settings' in app and b'AIVAS-Dock-Settings.exe' not in app
+    assert z.testzip() is None
 print(out, out.stat().st_size, hashlib.sha256(out.read_bytes()).hexdigest())

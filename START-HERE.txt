@@ -1,7 +1,7 @@
 Free to download and use. Share the official link at https://app.aimlake.com/free-tools/aivas-dock
 See LICENSE for use and distribution terms.
 
-AIVAS Dock by Aimlake Inc.   |   Windows x64 preview 0.1.52
+AIVAS Dock by Aimlake Inc.   |   Windows x64 preview 0.1.53
 
 Requires Windows 10 version 1903 or later, or Windows 11, and Microsoft
 Edge WebView2 Runtime for Settings. This preview is unsigned and pending
@@ -11,8 +11,12 @@ Windows validation. Respect Windows and IT security warnings.
 2. Extract ALL files into the same new folder. Keep them together.
 3. Run AIVAS-Dock.exe as your normal user. It hides the Windows taskbar
    while running. The Genie effect changes tracked window transitions.
-4. Open AIVAS-Dock-Settings.exe to customize the dock, menu bar, search,
+4. Choose Settings in the dock menu to customize the dock, menu bar, search,
    effects and language. Win+S may open dock search instead of Windows Search.
+
+If upgrading, quit the previous dock first and extract to a fresh folder.
+Keep the two support DLLs alongside the single application. You can also
+open Settings directly from PowerShell with .\AIVAS-Dock.exe --settings
 
 Weather uses a chosen city or Windows location permission. Approximate
 coordinates may go to Open-Meteo, MET Norway or BigDataCloud. Wallpaper

@@ -346,6 +346,23 @@ impl App {
     /// minimized window flies on `screen`, plus the Dock window it should pass
     /// behind (if a Dock lives on `screen`).
     fn flight_target(&self, screen: RECT, hwnd: isize, aspect: f32) -> Option<FlightTarget> {
+        let mut target = self.unscaled_flight_target(screen, hwnd, aspect)?;
+        let slot = &mut target.slot;
+        let percent = self.config.genie_size.clamp(50, 200) as i32;
+        if percent != 100 {
+            // Keep the flight centered on its icon and within the chosen display.
+            // The same geometry is used for minimizing and restoring.
+            let width = ((slot.right - slot.left) * percent / 100).clamp(1, (screen.right - screen.left).max(1));
+            let height = ((slot.bottom - slot.top) * percent / 100).clamp(1, (screen.bottom - screen.top).max(1));
+            slot.left = ((slot.left + slot.right - width) / 2).clamp(screen.left, (screen.right - width).max(screen.left));
+            slot.top = ((slot.top + slot.bottom - height) / 2).clamp(screen.top, (screen.bottom - height).max(screen.top));
+            slot.right = slot.left + width;
+            slot.bottom = slot.top + height;
+        }
+        Some(target)
+    }
+
+    fn unscaled_flight_target(&self, screen: RECT, hwnd: isize, aspect: f32) -> Option<FlightTarget> {
         let bar = self.menubar_hwnd_for(screen);
         if let Some(stage) = self
             .stage

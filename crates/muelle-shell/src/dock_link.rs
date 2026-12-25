@@ -23,8 +23,7 @@ pub fn is_running() -> bool {
     unsafe { FindWindowW(DOCK_WINDOW_CLASS, None).is_ok() }
 }
 
-/// Tells the dock, if it is running, to reload its configuration. A window
-/// message instead of a file watcher: the dock spends nothing while idle.
+/// Tells the dock, if it is running, to reload its configuration. The message triggers an immediate reload.
 pub fn notify_config_changed() {
     notify_config_changed_with_preview(false);
 }
@@ -60,4 +59,32 @@ pub fn notify_wallpaper_changed() {
             );
         }
     }
+}
+
+/// Settings calls this on a blocking worker, after releasing the file lock.
+/// A queued message alone does not guarantee the dock was free to apply it.
+pub fn apply_and_confirm(preview: bool) -> bool {
+    use windows::Win32::UI::WindowsAndMessaging::{
+        SendMessageTimeoutW, SMTO_ABORTIFHUNG, SMTO_ERRORONEXIT,
+    };
+    // SAFETY: Registered messages carry only an integer. The result pointer
+    // is local and valid throughout the bounded call.
+    unsafe {
+        let message = RegisterWindowMessageW(CONFIG_CHANGED);
+        if message == 0 { return false; }
+        for delay in [0, 50, 150] {
+            std::thread::sleep(std::time::Duration::from_millis(delay));
+            if let Ok(dock) = FindWindowW(DOCK_WINDOW_CLASS, None) {
+                let mut reply = 0;
+                let sent = SendMessageTimeoutW(
+                    dock, message, WPARAM(if preview { PREVIEW_MASCOT } else { 0 }),
+                    LPARAM(0), SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT, 750, Some(&mut reply),
+                );
+                if sent.0 != 0 && reply == 1 { return true; }
+            }
+        }
+    }
+    // Also let a temporarily busy dock consume a normal queued event.
+    notify_config_changed_with_preview(preview);
+    false
 }

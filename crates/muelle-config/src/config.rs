@@ -65,6 +65,12 @@ pub struct Config {
     pub smart_hide: bool,
     /// Icon side at rest, in logical pixels.
     pub icon_size: u32,
+    /// Combined dock/menu zoom. Stored independently of individual sizes.
+    pub interface_zoom: u32,
+    /// None follows the compact / normal / spacious preset.
+    pub dock_icon_gap: Option<u32>,
+    /// Width and height of the Genie landing area relative to its icon.
+    pub genie_size: u32,
     /// Every Dock icon on the same rounded tile, tinted from the icon
     /// itself (issue #195). Off by default: the apps' own icons.
     pub icon_tiles: bool,
@@ -470,6 +476,9 @@ impl Config {
     pub fn sanitized(mut self) -> Self {
         let order = self.tray_order();
         self.menu_bar_tray_order = order.iter().map(u64::to_string).collect();
+        self.interface_zoom = self.interface_zoom.clamp(75, 150);
+        self.dock_icon_gap = self.dock_icon_gap.map(|gap| gap.min(36));
+        self.genie_size = self.genie_size.clamp(50, 200);
         self.icon_size = self.icon_size.clamp(ICON_SIZE_RANGE.0, ICON_SIZE_RANGE.1);
         self.icon_tile_scale = self
             .icon_tile_scale
@@ -611,12 +620,22 @@ impl Config {
         self.icon_tiles
     }
 
-    /// Resting Dock icon slot side in logical pixels. Controlled exclusively by
+    /// Apply user zoom before Windows display scaling, without rounding the saved values.
+    pub fn zoomed(&self, px: u32) -> u32 {
+        ((px as u64 * self.interface_zoom.clamp(75, 150) as u64 + 50) / 100) as u32
+    }
+
+    pub fn effective_gap(&self) -> u32 {
+        let preset = self.dock_density.spacing().0 as u32;
+        self.zoomed(self.dock_icon_gap.unwrap_or(preset)).min(36)
+    }
+
+    /// Resting Dock icon slot side in logical pixels. Zoom applies to
     /// `icon_size`; `icon_tile_scale` adjusts the squircle tile and inner art
     /// inside this slot without changing Dock height.
     #[must_use]
     pub fn effective_icon_size(&self) -> u32 {
-        self.icon_size.clamp(ICON_SIZE_RANGE.0, ICON_SIZE_RANGE.1)
+        self.zoomed(self.icon_size).clamp(ICON_SIZE_RANGE.0, ICON_SIZE_RANGE.1)
     }
 
     /// Scale of the icon under the cursor (1.0 = no magnification).
@@ -624,7 +643,7 @@ impl Config {
     pub fn max_scale(&self) -> f32 {
         let icon = self.effective_icon_size();
         if self.magnification {
-            self.magnified_size.max(icon) as f32 / icon as f32
+            self.zoomed(self.magnified_size).clamp(icon, MAX_MAGNIFIED_SIZE) as f32 / icon as f32
         } else {
             1.0
         }
@@ -642,6 +661,9 @@ impl Default for Config {
             auto_hide: false,
             smart_hide: true,
             icon_size: 48,
+            interface_zoom: 100,
+            dock_icon_gap: None,
+            genie_size: 100,
             icon_tiles: false,
             icon_tile_style: IconTileStyle::Light,
             explorer_icon: ExplorerIcon::Native,

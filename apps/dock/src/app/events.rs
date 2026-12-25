@@ -1390,13 +1390,19 @@ pub(super) unsafe extern "system" fn wndproc(
                 Ok(())
             });
         }
-        _ if CONFIG_CHANGED.get() == Some(&msg) => with_app("ajustes", |app| {
-            app.reload_config()?;
-            if w.0 == muelle_shell::dock_link::PREVIEW_MASCOT {
-                app.preview_mascot();
-            }
-            Ok(())
-        }),
+        _ if CONFIG_CHANGED.get() == Some(&msg) => {
+            let applied = with_app_value("settings", |app| {
+                app.reload_config()?;
+                if w.0 == muelle_shell::dock_link::PREVIEW_MASCOT {
+                    app.preview_mascot();
+                }
+                Ok(true)
+            });
+            return LRESULT(isize::from(applied));
+        }
+        WM_TIMER if w.0 == super::PREFERENCE_TIMER => {
+            with_app("settings fallback", |app| app.check_preferences());
+        }
         APP_BADGES_CHANGED => with_app("insignias de Windows", |app| app.app_badges_changed()),
         QUIET_CHANGED => with_app("no molestar", |app| {
             if let Some(quiet) = &mut app.quiet {

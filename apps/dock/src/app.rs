@@ -354,6 +354,7 @@ const DOCK_ACCESSORIES_TIMER: usize = 34;
 const DOCK_QUOTE_TIMER: usize = 35;
 /// The minutes left to concentrate; only while there is a session.
 const FOCUS_TIMER: usize = 36;
+const PREFERENCE_TIMER: usize = 0x4156;
 const DRAG_POLL_MS: u32 = 16;
 
 /// Screen-edge strip that reveals a hidden dock, in physical pixels.
@@ -763,6 +764,7 @@ struct StageKey {
     smart_hide: bool,
     icon_size: u32,
     density: DockDensity,
+    icon_gap: u32,
     max_scale: f32,
     indicators: bool,
     /// The cards at the Dock's end, in order (`Config::dock_widgets`).
@@ -1091,6 +1093,7 @@ pub(crate) struct App {
     cursor: f32,
     /// 0 = resting, 1 = full magnification.
     amount: Spring,
+    preference_stamp: Option<std::time::SystemTime>,
     last_frame: Instant,
 }
 
@@ -1112,6 +1115,7 @@ mod stage_key_tests {
             smart_hide: false,
             icon_size: 48,
             density: DockDensity::Normal,
+            icon_gap: 12,
             max_scale: 1.0,
             indicators: true,
             widgets: Vec::new(),

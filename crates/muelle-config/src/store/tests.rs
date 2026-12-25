@@ -531,3 +531,25 @@ fn dock_position_by_display_resolves_sanitizes_and_updates_via_settings() -> Res
     let _ = fs::remove_dir_all(&dir);
     Ok(())
 }
+
+#[test]
+fn dock_and_menu_preferences_survive_multiple_edits() -> Result<(), ConfigError> {
+    let path = scratch("combined-zoom");
+    let patch = serde_json::json!({"interfaceZoom":125,"iconSize":48,"dockIconGap":16,
+        "magnification":true,"magnifiedSize":96,"menuBarIconSize":14,"menuBarIconSpacing":12,
+        "genieSize":175,"genie":true,"menuBar":true,"menuBarIcon":"ring"});
+    update_preferences(&path, patch.as_object().unwrap().clone())?;
+    let c = load(&path)?.unwrap();
+    assert_eq!(c.effective_icon_size(),60);
+    assert_eq!(c.effective_gap(),20);
+    assert_eq!(c.max_scale(),2.0);
+    assert_eq!(c.genie_size,175);
+    assert_eq!(c.menu_bar_icon_size,14);
+    assert_eq!(c.menu_bar_icon_spacing,12);
+    let next = serde_json::json!({"interfaceZoom":100,"dockIconGap":null,"dockDensity":"compact"});
+    let c = update_preferences(&path, next.as_object().unwrap().clone())?;
+    assert_eq!(c.effective_gap(),8);
+    assert_eq!(c.effective_icon_size(),48);
+    assert_eq!(c.genie_size,175);
+    Ok(())
+}

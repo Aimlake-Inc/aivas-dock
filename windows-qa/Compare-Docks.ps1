@@ -7,7 +7,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $names = if ($Product -eq 'AIVAS') {
- @('AIVAS-Dock.exe','AIVAS-Dock-Settings.exe','AivasDockWindow','AivasDockVisualWindow','AIVAS Dock')
+ @('AIVAS-Dock.exe','AIVAS-Dock.exe','AivasDockWindow','AivasDockVisualWindow','AIVAS Dock')
 } else {
  @('muelle.exe','muelle-settings.exe','MuelleWindow','MuelleVisualWindow','Muelle')
 }
@@ -51,7 +51,7 @@ try {
  $dock.Refresh()
  if ($dock.HasExited) { throw 'Dock exited prematurely' }
  $report.WorkingSetMB=[math]::Round($dock.WorkingSet64/1MB,2)
- $ui=Start-Process -FilePath $settings -PassThru
+ $ui=if ($Product -eq 'AIVAS') { Start-Process -FilePath $exe -ArgumentList '--settings' -PassThru } else { Start-Process -FilePath $settings -PassThru }
  Wait-Condition { $ui.Refresh(); !$ui.HasExited -and $ui.MainWindowHandle -ne 0 -and $ui.Responding } 'Settings window did not respond'
  $report.SettingsTitle=$ui.MainWindowTitle
  if (!$ui.CloseMainWindow() -or !$ui.WaitForExit(10000)) { throw 'Settings failed to close' }

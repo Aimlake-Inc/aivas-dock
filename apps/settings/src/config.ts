@@ -149,6 +149,9 @@ export interface Config {
   autoHide: boolean;
   smartHide: boolean;
   iconSize: number;
+  interfaceZoom?: number;
+  genieSize?: number;
+  dockIconGap?: number | null;
   magnification: boolean;
   magnifiedSize: number;
   dockPosition: DockPosition;
@@ -329,7 +332,7 @@ export const takeSettingsTarget = () =>
   invoke<"weather" | null>("settings_target");
 export const defaultConfig = () => invoke<Config>("default_config");
 export const saveConfig = (patch: Partial<Config>, previewMascot = false) =>
-  invoke<Config>("set_config", { patch, previewMascot });
+  invoke<boolean>("set_config", { patch, previewMascot });
 export const getAutostart = () => invoke<boolean>("get_autostart");
 /** Current Windows values for display only; never merge these into Config. */
 export interface WindowsPreferences {

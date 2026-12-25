@@ -315,6 +315,7 @@ impl App {
             smart_hide: self.config.smart_hide,
             icon_size: self.config.effective_icon_size(),
             density: self.config.dock_density,
+            icon_gap: self.config.effective_gap(),
             max_scale: self.config.max_scale(),
             indicators: self.config.show_indicators,
             widgets: self.shown_widgets(),
@@ -334,7 +335,8 @@ impl App {
 
         let scale = monitor.scale;
         let max_scale = key.max_scale;
-        let (gap, padding) = key.density.spacing();
+        let (_, padding) = key.density.spacing();
+        let gap = key.icon_gap as f32;
         let edge_padding = indicator_edge_padding(scale, key.indicators);
         let mut metrics = Metrics {
             icon: key.icon_size as f32,

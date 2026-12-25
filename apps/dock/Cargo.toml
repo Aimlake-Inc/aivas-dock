@@ -11,10 +11,8 @@ workspace = true
 [features]
 recover-browser-z-order = []
 
-[build-dependencies]
-winresource = "0.1"
-
 [dependencies]
+muelle-settings = { path = "../settings/src-tauri" }
 anyhow.workspace = true
 chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
 muelle-config.workspace = true

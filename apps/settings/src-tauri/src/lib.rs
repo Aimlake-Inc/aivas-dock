@@ -5,7 +5,7 @@
 //! day, while the user is away, to install a newer version if there is one.
 //! It exits as soon as it knows there is none.
 
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 
 mod diagnostics;
 mod navigation;
@@ -15,18 +15,13 @@ mod weather;
 mod weather_cities;
 mod weather_locality;
 
-use std::{env, io, path::PathBuf, process::Command, sync::Mutex, time::Duration};
+use std::{env, sync::Mutex, time::Duration};
 
 use muelle_config::Config;
 use muelle_shell::{autostart, dock_link, launcher};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State, WebviewWindowBuilder};
 use tauri_plugin_updater::{Update, UpdaterExt};
-
-/// The dock is installed next to this app.
-fn dock_exe() -> io::Result<PathBuf> {
-    Ok(env::current_exe()?.with_file_name("AIVAS-Dock.exe"))
-}
 
 #[tauri::command]
 fn get_config() -> Config {
@@ -64,17 +59,16 @@ fn default_config() -> Config {
 async fn set_config(
     patch: serde_json::Map<String, serde_json::Value>,
     preview_mascot: Option<bool>,
-) -> Result<Config, String> {
+) -> Result<bool, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let preview_mascot =
             preview_mascot.unwrap_or(false) && patch.contains_key("mascotCharacter");
-        let config = muelle_config::update_preferences(&muelle_config::default_path(), patch)
+        muelle_config::update_preferences(&muelle_config::default_path(), patch)
             .map_err(|error| {
                 muelle_shell::log::line(&format!("guardar ajustes: {error}"));
                 error.to_string()
             })?;
-        dock_link::notify_config_changed_with_preview(preview_mascot);
-        Ok(config)
+        Ok(dock_link::apply_and_confirm(preview_mascot))
     })
     .await
     .map_err(|error| error.to_string())?
@@ -170,7 +164,7 @@ async fn pick_clock_target(
 
 #[tauri::command]
 async fn get_autostart() -> Result<bool, String> {
-    let dock = dock_exe().map_err(|error| error.to_string())?;
+    let dock = env::current_exe().map_err(|error| error.to_string())?;
     tauri::async_runtime::spawn_blocking(move || {
         Ok(
             autostart::enabled_for(&dock.to_string_lossy()).unwrap_or_else(|error| {
@@ -189,7 +183,7 @@ async fn get_autostart() -> Result<bool, String> {
 
 #[tauri::command]
 async fn set_autostart(enabled: bool) -> Result<(), String> {
-    let dock = dock_exe().map_err(|error| error.to_string())?;
+    let dock = env::current_exe().map_err(|error| error.to_string())?;
     let target = enabled.then(|| dock.to_string_lossy().into_owned());
     tauri::async_runtime::spawn_blocking(move || {
         autostart::set(target.as_deref()).map_err(|error| error.to_string())
@@ -442,21 +436,18 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
             let _ = window.show();
             let _ = window.set_focus();
         }
-        Err(error) => eprintln!("muelle-settings: {error}"),
+        Err(error) => {
+            report_startup_error(&error);
+            app.exit(1);
+        }
     }
 }
 
-fn main() {
-
+/// The dock launches its own executable in this mode so the WebView event
+/// loop has a main thread without taking over the dock's compositor loop.
+pub fn run() {
     let background = env::args().any(|arg| arg == UPDATE_ARG);
-    // The Start menu entry opens this app: it also brings back a dock the user quit.
     if background && !SIGNED_UPDATES { return; }
-    if !background
-        && !dock_link::is_running()
-        && let Err(error) = dock_exe().and_then(|dock| Command::new(dock).spawn())
-    {
-        eprintln!("muelle-settings: no se pudo abrir el dock: {error}");
-    }
     let result = tauri::Builder::default()
         // First, so a second launch exits before doing anything else.
         .plugin(tauri_plugin_single_instance::init(|app, args, _| {
@@ -534,6 +525,16 @@ fn main() {
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {
-        eprintln!("muelle-settings: {error}");
+        report_startup_error(&error);
+    }
+}
+
+fn report_startup_error(error: &impl std::fmt::Display) {
+    use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR};
+    let message = format!("Settings could not open. Check that Microsoft Edge WebView2 Runtime is installed.\n\n{error}");
+    muelle_shell::log::line(&message);
+    // SAFETY: Both strings are valid for the duration of this synchronous call.
+    unsafe {
+        let _ = MessageBoxW(None, &windows::core::HSTRING::from(message), windows::core::w!("AIVAS Dock Settings"), MB_ICONERROR);
     }
 }

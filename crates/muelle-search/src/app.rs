@@ -1654,11 +1654,10 @@ fn open_settings(window: HWND) {
     hand_over_foreground();
     let settings = std::env::current_exe()
         .ok()
-        .map(|exe| exe.with_file_name("AIVAS-Dock-Settings.exe"))
         .filter(|path| path.is_file());
     if let Some(settings) = settings
         && let Err(error) = std::process::Command::new(settings)
-            .args(["--section", "search"])
+            .args(["--settings", "--section", "search"])
             .spawn()
     {
         muelle_shell::log::line(&format!("búsqueda: no se pudo abrir Ajustes: {error}"));
