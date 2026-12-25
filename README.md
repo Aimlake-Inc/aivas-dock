@@ -1,5 +1,7 @@
 # AIVAS Dock for Windows · 0.1.51 preview
 
+Private software for authorized Aimlake clients. Do not publish the ZIP or source to a public download location. See LICENSE for client terms and third-party/Muelle-MIT.txt for the original upstream notice.
+
 Aimlake's fork of https://github.com/crafter-station/Muelle at f058a624f616638bbe1261de9f551bf812d78fe8. See LICENSE. Keep upstream package names for lockfile compatibility. Public binaries are renamed together by package.py. The launchers, configuration paths, taskbar recovery messages, startup registration and hook must use the same product identity.
 
 ## Portable release build
@@ -15,4 +17,4 @@ From this directory on macOS with stable Rust, pnpm, Python 3, and LLVM MinGW 20
 
 Use only the portable packaging path. Upstream installer templates are retained for reference. Automatic updates are disabled pending an Aimlake signing key and feed. Never use upstream release metadata for this fork. AI usage is opt-in. The original wallpapers are fetched by pinned revision. The optional dictionary is separate.
 
-Before stable distribution, sign the executables and DLL with Aimlake's approved signer, rebuild the ZIP and update the portal checksum. Verify Windows 10 1903+ and 11 x64 on a clean standard account, including WebView2, multi-display scaling, app grouping and pinning, live previews, search, language, weather permissions, sleep/resume, fullscreen, startup, quitting, crash recovery and taskbar restoration. Compare with the pinned upstream version on the same machine.
+Before stable distribution, sign the executables and DLL with Aimlake's approved signer, rebuild the ZIP and update the private delivery checksum. Verify Windows 10 1903+ and 11 x64 on a clean standard account, including WebView2, multi-display scaling, app grouping and pinning, live previews, search, language, weather permissions, sleep/resume, fullscreen, startup, quitting, crash recovery and taskbar restoration. Compare with the pinned upstream version on the same machine.

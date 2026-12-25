@@ -1,3 +1,6 @@
+Private client software. For authorized Aimlake clients only.
+See LICENSE for use and distribution terms.
+
 AIVAS Dock by Aimlake Inc.   |   Windows x64 preview 0.1.51
 
 Requires Windows 10 version 1903 or later, or Windows 11, and Microsoft
@@ -24,4 +27,4 @@ Before removing, disable launch at login and any Claude Code notices you
 enabled. Quit, check the Windows taskbar is back, then delete the folder.
 Settings remain in %APPDATA%\AIVAS Dock and caches in %LOCALAPPDATA%\AIVAS Dock.
 
-Based on Muelle by Muelle contributors. See LICENSE and THIRD-PARTY.txt.
+Based on Muelle by Muelle contributors. See third-party/Muelle-MIT.txt and THIRD-PARTY.txt.

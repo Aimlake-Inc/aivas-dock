@@ -17,7 +17,7 @@ jobs:
         shell: pwsh
         run: |
           $zip = 'AIVAS-Dock-0.1.51-win64.zip'
-          if ((Get-FileHash $zip).Hash -ne '70bbdcde354d4c83816be05bacd9f71916e208ba828809f58ed4074bf8a63901') { throw 'ZIP mismatch' }
+          if ((Get-FileHash $zip).Hash -ne '6ae84e2312483018023dc0de5e4acd0929eec5e18c63313c12dd25c23e483fe1') { throw 'ZIP mismatch' }
           Expand-Archive $zip -DestinationPath testapp
           Get-ChildItem testapp
           Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version | Format-List

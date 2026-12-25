@@ -7,7 +7,7 @@ out = Path('target/AIVAS-Dock-0.1.51-win64.zip')
 files = {'muelle.exe':'AIVAS-Dock.exe','muelle-settings.exe':'AIVAS-Dock-Settings.exe',
          'muelle_hook.dll':'aivas_dock_hook.dll','WebView2Loader.dll':'WebView2Loader.dll'}
 meta = json.loads(subprocess.check_output(['cargo','metadata','--locked','--offline','--format-version','1','--filter-platform','x86_64-pc-windows-gnu']))
-notices = ['AIVAS Dock / Muelle contributors (MIT, see LICENSE)','Microsoft Edge WebView2 Runtime: https://developer.microsoft.com/microsoft-edge/webview2/']
+notices = ['AIVAS Dock: see LICENSE for Aimlake client terms. Muelle contributors: see third-party/Muelle-MIT.txt (MIT).','Microsoft Edge WebView2 Runtime: https://developer.microsoft.com/microsoft-edge/webview2/']
 for item in meta['packages']:
     if not item['source']: continue
     root=Path(item['manifest_path']).parent
@@ -30,5 +30,6 @@ with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
         z.writestr(dst,binary)
     for p in ['LICENSE','START-HERE.txt','apps/settings/wallpapers/SOURCES.md']:
         z.write(p,Path(p).name)
+    z.write('third-party/Muelle-MIT.txt')
     z.writestr('THIRD-PARTY.txt','\n\n'.join(notices))
 print(out, out.stat().st_size, hashlib.sha256(out.read_bytes()).hexdigest())

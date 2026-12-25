@@ -59,6 +59,6 @@ FunctionEnd
 
 Function AivasDockOpenPrivacyPolicy
   Pop $R0
-  ExecShell "open" "https://app.aimlake.com/free-tools/aivas-dock#privacy"
+  ExecShell "open" "https://app.aimlake.com/privacy"
 FunctionEnd
 !endif

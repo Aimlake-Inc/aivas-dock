@@ -3,7 +3,8 @@ name = "muelle-hook"
 description = "Tells the Muelle dock a window is about to minimize, before Windows hides it"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license-file.workspace = true
+publish.workspace = true
 
 [lints]
 workspace = true
